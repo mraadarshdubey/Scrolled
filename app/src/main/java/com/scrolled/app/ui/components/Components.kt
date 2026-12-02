@@ -1,6 +1,8 @@
 package com.scrolled.app.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,8 +19,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -38,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+/** Solid editorial block used for the Home hero and other emphasis surfaces. */
 @Composable
 fun GradientCard(
     brush: Brush,
@@ -47,14 +50,15 @@ fun GradientCard(
 ) {
     Column(
         modifier
-            .clip(RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(24.dp))
             .background(brush)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(22.dp),
+            .padding(horizontal = 22.dp, vertical = 24.dp),
         content = content,
     )
 }
 
+/** Quiet container: raised paper with a hairline edge instead of a shadow. */
 @Composable
 fun AppCard(
     modifier: Modifier = Modifier,
@@ -64,9 +68,9 @@ fun AppCard(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
-        tonalElevation = 0.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         onClick = onClick ?: {},
         enabled = onClick != null,
     ) {
@@ -74,28 +78,37 @@ fun AppCard(
     }
 }
 
+/** Small outlined glyph holder; colour lives in the icon, not in a tinted blob. */
 @Composable
-fun IconBadge(icon: ImageVector, tint: Color, size: Dp = 44.dp) {
+fun IconBadge(icon: ImageVector, tint: Color, size: Dp = 40.dp) {
     Box(
         Modifier
             .size(size)
-            .clip(RoundedCornerShape(size / 3))
-            .background(tint.copy(alpha = 0.16f)),
+            .clip(CircleShape)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.52f))
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.48f))
     }
 }
 
+/** A number set in the display serif with a short coloured rule and a small-caps label. */
 @Composable
-fun StatTile(icon: ImageVector, value: String, label: String, tint: Color, modifier: Modifier = Modifier) {
+fun StatTile(
+    @Suppress("UNUSED_PARAMETER") icon: ImageVector,
+    value: String,
+    label: String,
+    tint: Color,
+    modifier: Modifier = Modifier,
+) {
     AppCard(modifier = modifier, padding = 16.dp) {
-        IconBadge(icon, tint, 36.dp)
-        Spacer(Modifier.height(12.dp))
-        Text(value, style = MaterialTheme.typography.headlineSmall, maxLines = 1)
+        Box(Modifier.width(18.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(tint))
+        Spacer(Modifier.height(14.dp))
+        Text(value, style = MaterialTheme.typography.headlineMedium, maxLines = 1)
+        Spacer(Modifier.height(2.dp))
         Text(
-            label,
-            style = MaterialTheme.typography.bodySmall,
+            label.uppercase(),
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -103,13 +116,19 @@ fun StatTile(icon: ImageVector, value: String, label: String, tint: Color, modif
     }
 }
 
+/** Editorial eyebrow heading: small caps, generous tracking. */
 @Composable
 fun SectionHeader(title: String, modifier: Modifier = Modifier, action: String? = null, onAction: () -> Unit = {}) {
     Row(
-        modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
+        modifier.fillMaxWidth().padding(top = 14.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        Text(
+            title.uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
         if (action != null) {
             Text(
                 action,
@@ -134,27 +153,32 @@ fun ActionRow(
     Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(14.dp))
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(vertical = 10.dp, horizontal = 4.dp),
+            .padding(vertical = 10.dp, horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconBadge(icon, tint)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall)
+            Spacer(Modifier.height(1.dp))
             Text(
                 subtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (trailing != null) trailing()
-        else if (onClick != null) Icon(
-            Icons.Rounded.ChevronRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (trailing != null) {
+            Spacer(Modifier.width(8.dp))
+            trailing()
+        } else if (onClick != null) {
+            Icon(
+                Icons.Outlined.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.outline,
+            )
+        }
     }
 }
 
@@ -172,16 +196,17 @@ fun PrimaryButton(
     Button(
         onClick = onClick,
         enabled = enabled && !loading,
-        modifier = modifier.fillMaxWidth().height(56.dp),
-        shape = RoundedCornerShape(18.dp),
+        modifier = modifier.fillMaxWidth().height(54.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = contentColor),
         contentPadding = PaddingValues(horizontal = 20.dp),
+        elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
     ) {
         if (loading) {
-            CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.5.dp, color = contentColor)
+            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = contentColor)
         } else {
             if (icon != null) {
-                Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+                Icon(icon, contentDescription = null, modifier = Modifier.size(19.dp))
                 Spacer(Modifier.width(10.dp))
             }
             Text(text, style = MaterialTheme.typography.labelLarge)
@@ -190,26 +215,32 @@ fun PrimaryButton(
 }
 
 @Composable
-fun ScreenTopBar(title: String, onBack: () -> Unit, modifier: Modifier = Modifier, tint: Color = MaterialTheme.colorScheme.onBackground) {
+fun ScreenTopBar(
+    title: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color = MaterialTheme.colorScheme.onBackground,
+) {
     Row(
-        modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+        modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Start,
     ) {
         IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = tint)
+            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back", tint = tint)
         }
         Text(title, style = MaterialTheme.typography.titleLarge, color = tint)
     }
 }
 
+/** Compact tag: tinted text on a faint wash of the same colour. */
 @Composable
 fun Pill(text: String, color: Color, modifier: Modifier = Modifier) {
     Box(
         modifier
-            .clip(CircleShape)
-            .background(color.copy(alpha = 0.16f))
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            .clip(RoundedCornerShape(6.dp))
+            .background(color.copy(alpha = 0.12f))
+            .padding(horizontal = 8.dp, vertical = 3.dp),
     ) {
         Text(text, style = MaterialTheme.typography.labelMedium, color = color)
     }

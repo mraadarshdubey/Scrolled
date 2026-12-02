@@ -30,9 +30,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CameraAlt
-import androidx.compose.material.icons.rounded.Keyboard
-import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.outlined.CameraAlt
+import androidx.compose.material.icons.outlined.Keyboard
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -128,7 +128,7 @@ fun ScanScreen(
                 Modifier.align(Alignment.Center).padding(32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Icon(Icons.Rounded.CameraAlt, null, tint = Color.White, modifier = Modifier.size(56.dp))
+                Icon(Icons.Outlined.CameraAlt, null, tint = Color.White, modifier = Modifier.size(56.dp))
                 Spacer(Modifier.height(16.dp))
                 Text(
                     "Camera access is needed to snap your notes. You can also pick a photo from your gallery or type your notes.",
@@ -165,7 +165,7 @@ fun ScanScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                RoundAction(Icons.Rounded.PhotoLibrary, "Gallery") {
+                RoundAction(Icons.Outlined.PhotoLibrary, "Gallery") {
                     gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }
                 Box(
@@ -194,7 +194,7 @@ fun ScanScreen(
                             )
                         },
                 )
-                RoundAction(Icons.Rounded.Keyboard, "Type") { onTypeInstead() }
+                RoundAction(Icons.Outlined.Keyboard, "Type") { onTypeInstead() }
             }
         }
 

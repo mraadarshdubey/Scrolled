@@ -31,6 +31,11 @@ service in those regions, which is why the Lite build exists. See the release no
 | Controls | Per-app protection, focus hours, unlock duration (5–30 min), engine choice. |
 | Storage & security | Room database for notes, quizzes, reels and block events; `EncryptedSharedPreferences` for the API key, unlock timer and settings. |
 
+## Design
+
+The UI follows the "Ink & Signal" system described in [`docs/DESIGN.md`](docs/DESIGN.md): warm paper and ink,
+one vermilion accent, Fraunces + Figtree typography (SIL OFL, see `licenses/`).
+
 ## Tech stack
 
 Kotlin · Jetpack Compose (Material 3) · Navigation Compose · Room · CameraX · ML Kit Text Recognition ·

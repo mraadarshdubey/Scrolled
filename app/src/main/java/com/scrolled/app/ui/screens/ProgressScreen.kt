@@ -15,14 +15,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Block
-import androidx.compose.material.icons.rounded.DocumentScanner
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.TaskAlt
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.DocumentScanner
+import androidx.compose.material.icons.outlined.LocalFireDepartment
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,29 +64,29 @@ fun ProgressScreen(onScan: () -> Unit, vm: HomeViewModel = viewModel()) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Text("Your progress", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(top = 4.dp))
+            Text("Your progress.", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(top = 4.dp))
             Text(
-                "Every quiz you pass is study time you can prove.",
+                "Every quiz you pass is proof you showed up.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatTile(Icons.Rounded.AutoAwesome, "$points", "Study points", Brand.Amber, Modifier.weight(1f))
-                StatTile(Icons.Rounded.LocalFireDepartment, "$streak", "Day streak", Brand.Teal, Modifier.weight(1f))
+                StatTile(Icons.Outlined.AutoAwesome, "$points", "Study points", Brand.Amber, Modifier.weight(1f))
+                StatTile(Icons.Outlined.LocalFireDepartment, "$streak", "Day streak", Brand.Teal, Modifier.weight(1f))
             }
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatTile(Icons.Rounded.TaskAlt, "$passed", "Unlocks earned", Brand.Violet, Modifier.weight(1f))
-                StatTile(Icons.Rounded.Block, "$blockedAll", "Reels blocked", Brand.Rose, Modifier.weight(1f))
+                StatTile(Icons.Outlined.TaskAlt, "$passed", "Unlocks earned", Brand.Violet, Modifier.weight(1f))
+                StatTile(Icons.Outlined.Block, "$blockedAll", "Reels blocked", Brand.Rose, Modifier.weight(1f))
             }
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatTile(Icons.Rounded.DocumentScanner, "$notes", "Pages scanned", Brand.Sky, Modifier.weight(1f))
-                StatTile(Icons.Rounded.PlayCircle, "$reels", "Study Reels", Brand.Purple, Modifier.weight(1f))
+                StatTile(Icons.Outlined.DocumentScanner, "$notes", "Pages scanned", Brand.Sky, Modifier.weight(1f))
+                StatTile(Icons.Outlined.PlayCircle, "$reels", "Study Reels", Brand.Purple, Modifier.weight(1f))
             }
         }
         item { WeekChart(attempts) }
@@ -101,14 +101,14 @@ fun ProgressScreen(onScan: () -> Unit, vm: HomeViewModel = viewModel()) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(12.dp))
-                    PrimaryButton("Scan notes", onClick = onScan, icon = Icons.Rounded.DocumentScanner)
+                    PrimaryButton("Scan notes", onClick = onScan, icon = Icons.Outlined.DocumentScanner)
                 }
             }
         } else {
             items(attempts, key = { it.id }) { a ->
                 AppCard(Modifier.fillMaxWidth(), padding = 8.dp) {
                     ActionRow(
-                        icon = if (a.passed) Icons.Rounded.LockOpen else Icons.Rounded.Lock,
+                        icon = if (a.passed) Icons.Outlined.LockOpen else Icons.Outlined.Lock,
                         tint = if (a.passed) Brand.Teal else Brand.Rose,
                         title = "${a.score}/${a.total} correct · ${(a.score * 100 / a.total.coerceAtLeast(1))}%",
                         subtitle = SimpleDateFormat("EEE d MMM, h:mm a", Locale.getDefault()).format(Date(a.createdAt)) +
@@ -151,7 +151,7 @@ private fun WeekChart(attempts: List<QuizAttemptEntity>) {
                                 .fillMaxWidth()
                                 .fillMaxHeight((c / max.toFloat()).coerceAtLeast(0.04f))
                                 .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 4.dp, bottomEnd = 4.dp))
-                                .background(if (i == 6) Brand.hero else androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))),
+                                .background(if (i == 6) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f)),
                         )
                     }
                     Spacer(Modifier.height(6.dp))

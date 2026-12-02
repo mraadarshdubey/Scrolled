@@ -23,14 +23,14 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.DocumentScanner
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.Replay
-import androidx.compose.material.icons.rounded.School
-import androidx.compose.material.icons.rounded.VolumeOff
-import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.DocumentScanner
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.Replay
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.VolumeOff
+import androidx.compose.material.icons.outlined.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -154,7 +154,7 @@ private fun ReelFeed(reels: List<StudyReelEntity>) {
         ) {
             val isLearned = learned[reel.id] == true
             RailButton(
-                icon = Icons.Rounded.CheckCircle,
+                icon = Icons.Outlined.CheckCircle,
                 label = if (isLearned) "Learned" else "Got it",
                 tint = if (isLearned) Brand.Teal else Color.White,
             ) {
@@ -164,17 +164,17 @@ private fun ReelFeed(reels: List<StudyReelEntity>) {
                 }
             }
             RailButton(
-                icon = if (muted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
+                icon = if (muted) Icons.Outlined.VolumeOff else Icons.Outlined.VolumeUp,
                 label = if (muted) "Muted" else "Voice",
             ) { muted = !muted }
-            RailButton(icon = Icons.Rounded.Replay, label = "Replay") { replayKey++ }
+            RailButton(icon = Icons.Outlined.Replay, label = "Replay") { replayKey++ }
         }
 
         Row(
             Modifier.align(Alignment.TopStart).statusBarsPadding().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Rounded.School, null, tint = Color.White, modifier = Modifier.size(20.dp))
+            Icon(Icons.Outlined.School, null, tint = Color.White, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
             Text("Study Reels", color = Color.White, style = MaterialTheme.typography.titleMedium)
         }
@@ -220,9 +220,11 @@ private fun ReelPage(
             Text(
                 reel.title,
                 color = Color.White,
-                fontSize = 34.sp,
-                lineHeight = 38.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 38.sp,
+                lineHeight = 42.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontFamily = com.scrolled.app.ui.theme.Fonts.Display,
+                letterSpacing = (-0.8).sp,
             )
             Spacer(Modifier.weight(1f))
             lines.forEachIndexed { i, line ->
@@ -252,8 +254,8 @@ private fun ReelPage(
             }
             Spacer(Modifier.height(24.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.KeyboardArrowUp, null, tint = Color.White.copy(alpha = 0.6f))
-                Text("Swipe for the next reel", color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.labelMedium)
+                Icon(Icons.Outlined.KeyboardArrowUp, null, tint = Color.White.copy(alpha = 0.6f))
+                Text("Swipe up for the next one", color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.labelMedium)
             }
         }
     }
@@ -286,21 +288,21 @@ private fun EmptyReels(onScan: () -> Unit) {
         verticalArrangement = Arrangement.Center,
     ) {
         Box(
-            Modifier.size(140.dp).clip(CircleShape).background(Brand.hero),
+            Modifier.size(140.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Rounded.PlayCircle, null, tint = Color.White, modifier = Modifier.size(64.dp))
+            Icon(Icons.Outlined.PlayCircle, null, tint = Color.White, modifier = Modifier.size(64.dp))
         }
         Spacer(Modifier.height(28.dp))
-        Text("No Study Reels yet", style = MaterialTheme.typography.headlineSmall)
+        Text("Nothing to swipe yet.", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Scan a page of notes and ScrollEd turns it into a feed of voiced, bite-sized revision reels.",
+            "Scan a page of notes and it turns into a feed of short, spoken recaps — your notes, in the format your thumb already loves.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(24.dp))
-        PrimaryButton("Scan my notes", icon = Icons.Rounded.DocumentScanner, onClick = onScan)
+        PrimaryButton("Scan my notes", icon = Icons.Outlined.DocumentScanner, onClick = onScan)
     }
 }

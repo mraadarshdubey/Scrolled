@@ -27,8 +27,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -109,7 +109,7 @@ fun QuizScreen(vm: StudyViewModel, onBack: () -> Unit, onFinished: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 AppCard(Modifier.fillMaxWidth(), padding = 22.dp) {
-                    Text(q.question, style = MaterialTheme.typography.titleLarge)
+                    Text(q.question, style = MaterialTheme.typography.headlineSmall)
                 }
                 Spacer(Modifier.height(4.dp))
                 q.options.forEachIndexed { oi, option ->
@@ -125,14 +125,14 @@ fun QuizScreen(vm: StudyViewModel, onBack: () -> Unit, onFinished: () -> Unit) {
 
         Column(Modifier.navigationBarsPadding().padding(20.dp)) {
             Text(
-                "Pass mark ${StudyViewModel.PASS_PERCENT}% — answer every question correctly to unlock.",
+                "Pass mark ${StudyViewModel.PASS_PERCENT}%. Three for three opens your feed.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 10.dp),
             )
             PrimaryButton(
                 text = if (isLast) "Submit answers" else "Next question",
-                icon = if (isLast) Icons.Rounded.AutoAwesome else null,
+                icon = if (isLast) Icons.Outlined.AutoAwesome else null,
                 enabled = selected != null,
                 onClick = {
                     if (isLast) {
@@ -174,7 +174,7 @@ private fun OptionCard(letter: String, text: String, selected: Boolean, onClick:
                 .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center,
         ) {
-            if (selected) Icon(Icons.Rounded.CheckCircle, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(20.dp))
+            if (selected) Icon(Icons.Outlined.CheckCircle, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(20.dp))
             else Text(letter, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.width(14.dp))

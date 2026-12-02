@@ -17,18 +17,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Accessibility
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.CameraAlt
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Key
-import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.Smartphone
-import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.outlined.Accessibility
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.CameraAlt
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.Remove
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Smartphone
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -86,7 +86,7 @@ fun SettingsScreen() {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Settings", style = MaterialTheme.typography.headlineLarge)
+        Text("Settings.", style = MaterialTheme.typography.headlineLarge)
 
         // ------------------------------------------------ protection
         SectionHeader("Protected feeds")
@@ -104,7 +104,7 @@ fun SettingsScreen() {
                 "Offer Study Reels",
                 "Show a \"Watch Study Reels\" option on the lock screen",
                 s.studyReelsOnIntercept,
-                icon = Icons.Rounded.PlayCircle,
+                icon = Icons.Outlined.PlayCircle,
             ) { v -> Prefs.update { it.copy(studyReelsOnIntercept = v) } }
         }
 
@@ -147,7 +147,7 @@ fun SettingsScreen() {
                         onClick = { Prefs.update { it.copy(unlockMinutes = m) } },
                         label = { Text("$m min") },
                         leadingIcon = if (s.unlockMinutes == m) {
-                            { Icon(Icons.Rounded.CheckCircle, null) }
+                            { Icon(Icons.Outlined.CheckCircle, null) }
                         } else null,
                         shape = RoundedCornerShape(12.dp),
                         colors = FilterChipDefaults.filterChipColors(
@@ -190,10 +190,10 @@ fun SettingsScreen() {
                     value = s.apiKey,
                     onValueChange = { v -> Prefs.update { it.copy(apiKey = v.trim()) } },
                     label = { Text("${AiProvider.label(s.aiProvider)} API key") },
-                    leadingIcon = { Icon(Icons.Rounded.Key, null) },
+                    leadingIcon = { Icon(Icons.Outlined.Key, null) },
                     trailingIcon = {
                         IconButton(onClick = { showKey = !showKey }) {
-                            Icon(if (showKey) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, "Show key")
+                            Icon(if (showKey) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, "Show key")
                         }
                     },
                     visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
@@ -226,19 +226,19 @@ fun SettingsScreen() {
         SectionHeader("Permissions")
         AppCard(Modifier.fillMaxWidth(), padding = 10.dp) {
             ActionRow(
-                Icons.Rounded.Accessibility, Brand.Violet, Shield.SETUP_TITLE,
+                Icons.Outlined.Accessibility, Brand.Violet, Shield.SETUP_TITLE,
                 if (accessibility) "On" else "Off — tap to turn on",
                 trailing = { StatusIcon(accessibility) },
                 onClick = { Shield.openSetup(context) },
             )
             ActionRow(
-                Icons.Rounded.Timer, Brand.Sky, "Usage access",
+                Icons.Outlined.Timer, Brand.Sky, "Usage access",
                 if (usage) "Allowed" else if (Shield.IS_LITE) "Required for the Lite shield" else "Needed for screen-time stats",
                 trailing = { StatusIcon(usage) },
                 onClick = { Permissions.openUsageSettings(context) },
             )
             ActionRow(
-                Icons.Rounded.CameraAlt, Brand.Teal, "Camera",
+                Icons.Outlined.CameraAlt, Brand.Teal, "Camera",
                 if (camera) "Allowed" else "Needed to scan notes",
                 trailing = { StatusIcon(camera) },
                 onClick = { Permissions.openAppSettings(context) },
@@ -247,7 +247,7 @@ fun SettingsScreen() {
 
         AppCard(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Smartphone, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Outlined.Smartphone, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text((if (Shield.IS_LITE) "ScrollEd Lite " else "ScrollEd ") + BuildConfig.VERSION_NAME, style = MaterialTheme.typography.titleSmall)
@@ -268,7 +268,7 @@ private fun ToggleRow(
     title: String,
     subtitle: String,
     checked: Boolean,
-    icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Rounded.Schedule,
+    icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Outlined.Schedule,
     onChange: (Boolean) -> Unit,
 ) {
     val tint = when (title) {
@@ -278,7 +278,7 @@ private fun ToggleRow(
         else -> Brand.Violet
     }
     ActionRow(
-        icon = if (icon == Icons.Rounded.Schedule) Icons.Rounded.PlayCircle else icon,
+        icon = if (icon == Icons.Outlined.Schedule) Icons.Outlined.PlayCircle else icon,
         tint = tint,
         title = title,
         subtitle = subtitle,
@@ -291,9 +291,9 @@ private fun ToggleRow(
 private fun HourStepper(label: String, hour: Int, onChange: (Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
         Text(label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-        IconButton(onClick = { onChange((hour + 23) % 24) }) { Icon(Icons.Rounded.Remove, "Earlier") }
+        IconButton(onClick = { onChange((hour + 23) % 24) }) { Icon(Icons.Outlined.Remove, "Earlier") }
         Text(hourLabel(hour), style = MaterialTheme.typography.titleMedium, modifier = Modifier.width(76.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        IconButton(onClick = { onChange((hour + 1) % 24) }) { Icon(Icons.Rounded.Add, "Later") }
+        IconButton(onClick = { onChange((hour + 1) % 24) }) { Icon(Icons.Outlined.Add, "Later") }
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
@@ -306,6 +306,6 @@ private fun hourLabel(h: Int): String {
 
 @Composable
 private fun StatusIcon(ok: Boolean) {
-    if (ok) Icon(Icons.Rounded.CheckCircle, "OK", tint = Brand.Teal)
+    if (ok) Icon(Icons.Outlined.CheckCircle, "OK", tint = Brand.Teal)
     else Text("Fix", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.error)
 }

@@ -16,6 +16,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.res.ResourcesCompat
 import com.scrolled.app.MainActivity
 import com.scrolled.app.R
 import com.scrolled.app.data.AppDatabase
@@ -119,48 +120,52 @@ class ShieldOverlay(
         val feed = when {
             wholeApp -> label
             pkg == Targets.YOUTUBE -> "Shorts"
-            pkg in Targets.TIKTOK -> "the For You feed"
+            pkg in Targets.TIKTOK -> "TikTok"
             else -> "Reels"
         }
         val minutes = Prefs.settings.value.unlockMinutes
 
         val root = FrameLayout(context).apply {
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.parseColor("#F21B1240"), Color.parseColor("#F70E0B1A"), Color.parseColor("#F2082F2B")),
-            )
+            setBackgroundColor(Color.parseColor("#F5121110"))
             isClickable = true // swallow touches so the feed underneath can't be scrolled
         }
         val column = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
+            gravity = Gravity.START
             setPadding(dp(28), dp(24), dp(28), dp(24))
         }
         val badge = FrameLayout(context).apply {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                colors = intArrayOf(Color.parseColor("#FF6C4DF6"), Color.parseColor("#FF14B8A6"))
-                gradientType = GradientDrawable.LINEAR_GRADIENT
+                setColor(Color.parseColor("#FFE0482D"))
             }
             addView(
                 ImageView(context).apply { setImageResource(R.drawable.ic_shield) },
-                FrameLayout.LayoutParams(dp(44), dp(44), Gravity.CENTER),
+                FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER),
             )
         }
-        column.addView(badge, LinearLayout.LayoutParams(dp(88), dp(88)).apply { bottomMargin = dp(24) })
-        column.addView(text("$feed paused", 28f, Color.WHITE, bold = true))
+        column.addView(badge, LinearLayout.LayoutParams(dp(56), dp(56)).apply { bottomMargin = dp(28) })
+        column.addView(text("PAUSED BY SCROLLED", 11f, Color.parseColor("#FFA59E90"), font = textFontBold).apply {
+            letterSpacing = 0.12f
+        })
+        column.addView(text("$feed can wait.", 36f, Color.parseColor("#FFEDE7DC"), font = displayFont).apply {
+            setPadding(0, dp(8), 0, 0)
+            letterSpacing = -0.02f
+        })
         val sub = if (wholeApp) {
-            "ScrollEd is guarding $label during your focus time. Earn time by proving you studied."
+            "It's focus time, so $label is on hold. Show you've studied and it opens right back up."
+        } else if (pkg in Targets.TIKTOK) {
+            "TikTok's feed is all short video, so it's on hold until you've studied."
         } else {
-            "ScrollEd is guarding $label. Your chats and profile still work — only $feed is locked."
+            "Only $feed is on hold — your chats and profile in $label still work."
         }
-        column.addView(text(sub, 15f, Color.parseColor("#CCD9D4F2")).apply { setPadding(0, dp(10), 0, dp(28)) })
+        column.addView(text(sub, 16f, Color.parseColor("#FFB9B2A5")).apply { setPadding(0, dp(12), 0, dp(32)) })
         column.addView(button("Scan notes · earn $minutes min", filled = true) { leave { openApp(MainActivity.ROUTE_SCAN) } })
         if (Prefs.settings.value.studyReelsOnIntercept) {
             column.addView(button("Watch Study Reels instead", filled = false) { leave { openApp(MainActivity.ROUTE_REELS) } })
         }
-        column.addView(text(if (wholeApp) "Not now — close $label" else "Not now — go back", 14f, Color.parseColor("#B3FFFFFF")).apply {
-            setPadding(dp(16), dp(18), dp(16), dp(8))
+        column.addView(text(if (wholeApp) "Not now — close $label" else "Not now — go back", 14f, Color.parseColor("#FFA59E90"), font = textFontMedium).apply {
+            setPadding(0, dp(20), dp(16), dp(8))
             setOnClickListener { leave() }
         })
         root.addView(
@@ -170,29 +175,39 @@ class ShieldOverlay(
         return root
     }
 
-    private fun text(value: String, sizeSp: Float, color: Int, bold: Boolean = false) = TextView(context).apply {
+    private val displayFont: Typeface? by lazy { font(R.font.fraunces_semibold) }
+    private val textFont: Typeface? by lazy { font(R.font.figtree_regular) }
+    private val textFontMedium: Typeface? by lazy { font(R.font.figtree_medium) }
+    private val textFontBold: Typeface? by lazy { font(R.font.figtree_bold) }
+
+    private fun font(id: Int): Typeface? = try {
+        ResourcesCompat.getFont(context, id)
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun text(value: String, sizeSp: Float, color: Int, font: Typeface? = textFont) = TextView(context).apply {
         text = value
         setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
         setTextColor(color)
-        gravity = Gravity.CENTER
-        if (bold) typeface = Typeface.create("sans-serif", Typeface.BOLD)
-        setLineSpacing(0f, 1.15f)
+        gravity = Gravity.START
+        if (font != null) typeface = font
+        setLineSpacing(0f, 1.12f)
     }
 
     private fun button(label: String, filled: Boolean, onClick: () -> Unit) = TextView(context).apply {
         text = label
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        textFontBold?.let { typeface = it }
         gravity = Gravity.CENTER
-        setTextColor(if (filled) Color.WHITE else Color.parseColor("#FFE6E0FF"))
+        setTextColor(if (filled) Color.parseColor("#FFFFF8F3") else Color.parseColor("#FFEDE7DC"))
         background = GradientDrawable().apply {
-            cornerRadius = dp(18).toFloat()
+            cornerRadius = dp(14).toFloat()
             if (filled) {
-                orientation = GradientDrawable.Orientation.LEFT_RIGHT
-                colors = intArrayOf(Color.parseColor("#FF6C4DF6"), Color.parseColor("#FF8B5CF6"))
+                setColor(Color.parseColor("#FFE0482D"))
             } else {
-                setColor(Color.parseColor("#22FFFFFF"))
-                setStroke(dp(1), Color.parseColor("#44FFFFFF"))
+                setColor(Color.TRANSPARENT)
+                setStroke(dp(1), Color.parseColor("#FF575146"))
             }
         }
         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(56)).apply { topMargin = dp(12) }

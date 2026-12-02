@@ -1,6 +1,11 @@
 package com.scrolled.app.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.SolidColor
+import com.scrolled.app.ui.theme.Fonts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,17 +19,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Block
-import androidx.compose.material.icons.rounded.DocumentScanner
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.QueryStats
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.DocumentScanner
+import androidx.compose.material.icons.outlined.LocalFireDepartment
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.QueryStats
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -105,108 +110,117 @@ fun HomeScreen(
             .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(14.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    greeting(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text("ScrollEd", style = MaterialTheme.typography.headlineLarge)
-            }
-            Pill(
-                SimpleDateFormat("EEE, d MMM", Locale.getDefault()).format(Date()),
-                MaterialTheme.colorScheme.primary,
+            Text("ScrollEd", style = MaterialTheme.typography.titleLarge.copy(fontFamily = Fonts.Display), modifier = Modifier.weight(1f))
+            Text(
+                SimpleDateFormat("EEEE · d MMM", Locale.getDefault()).format(Date()).uppercase(),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Column(Modifier.padding(top = 10.dp, bottom = 4.dp)) {
+            Text(greeting() + ".", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                when {
+                    !vm.shieldOn -> "Let's get your shield up."
+                    unlocked -> "Time well earned."
+                    else -> if (Shield.IS_LITE) "Your feed can wait." else "Reels can wait."
+                },
+                style = MaterialTheme.typography.headlineLarge,
             )
         }
 
         // ---------------------------------------------------- hero status
+        val inverseBg = MaterialTheme.colorScheme.inverseSurface
+        val inverseFg = MaterialTheme.colorScheme.inverseOnSurface
         when {
-            !vm.shieldOn -> GradientCard(Brand.warning, Modifier.fillMaxWidth()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Warning, null, tint = Color.White)
-                    Spacer(Modifier.width(10.dp))
-                    Text("Shield is off", style = MaterialTheme.typography.titleLarge, color = Color.White)
-                }
-                Spacer(Modifier.height(8.dp))
+            !vm.shieldOn -> GradientCard(SolidColor(Brand.Signal), Modifier.fillMaxWidth()) {
+                Eyebrow("SHIELD OFF", Color.White)
                 Text(
-                    Shield.OFF_MESSAGE,
-                    color = Color.White.copy(alpha = 0.9f),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Spacer(Modifier.height(16.dp))
-                HeroButton("Turn on shield") { Shield.openSetup(context) }
-            }
-
-            unlocked -> GradientCard(Brand.heroUnlocked, Modifier.fillMaxWidth()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.LockOpen, null, tint = Color.White)
-                    Spacer(Modifier.width(10.dp))
-                    Text("Scroll time earned", style = MaterialTheme.typography.titleMedium, color = Color.White)
-                }
-                Text(
-                    TimeUtil.formatCountdown(remaining),
-                    style = MaterialTheme.typography.displaySmall,
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(top = 6.dp),
-                )
-                val total = settings.unlockMinutes * 60_000f
-                LinearProgressIndicator(
-                    progress = { (remaining / total).coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp).height(8.dp).clip(RoundedCornerShape(8.dp)),
-                    color = Color.White,
-                    trackColor = Color.White.copy(alpha = 0.25f),
-                    strokeCap = StrokeCap.Round,
-                    drawStopIndicator = {},
-                )
-                Text(
-                    if (Shield.IS_LITE) "Short-video apps are open until the timer ends. Enjoy — you earned it." else "Reels and Shorts are open until the timer ends. Enjoy — you earned it.",
-                    color = Color.White.copy(alpha = 0.9f),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Spacer(Modifier.height(14.dp))
-                HeroButton("Lock again now") { Prefs.lockNow() }
-            }
-
-            else -> GradientCard(Brand.hero, Modifier.fillMaxWidth()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Shield, null, tint = Color.White)
-                    Spacer(Modifier.width(10.dp))
-                    Text(
-                        if (Prefs.isFocusTime(settings)) (if (Shield.IS_LITE) "App shield is ON" else "Reels shield is ON") else "Outside focus hours",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = Color.White,
-                    )
-                }
-                Text(
-                    "Earn ${settings.unlockMinutes} minutes",
+                    "Your feed is unguarded",
                     style = MaterialTheme.typography.headlineMedium,
                     color = Color.White,
                     modifier = Modifier.padding(top = 10.dp),
                 )
                 Text(
-                    if (Shield.IS_LITE) "Snap a page of your notes, pass a 3-question quiz made from it, and your apps unlock." else "Snap a page of your notes, pass a 3-question quiz made from it, and Reels unlock.",
-                    color = Color.White.copy(alpha = 0.9f),
+                    Shield.OFF_MESSAGE,
+                    color = Color.White.copy(alpha = 0.88f),
                     style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = 6.dp),
                 )
-                Spacer(Modifier.height(16.dp))
-                HeroButton("Scan notes to unlock", Icons.Rounded.DocumentScanner, onScan)
+                Spacer(Modifier.height(20.dp))
+                HeroButton("Turn on shield", container = Color.White, content = Brand.Signal) { Shield.openSetup(context) }
+            }
+
+            unlocked -> GradientCard(Brand.heroUnlocked, Modifier.fillMaxWidth()) {
+                Eyebrow("TIME EARNED · OPEN NOW", Color(0xFFBFE3CF), dot = Color(0xFF86C7A3))
+                Text(
+                    TimeUtil.formatCountdown(remaining),
+                    style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"),
+                    color = Color(0xFFF1F7F3),
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+                val total = settings.unlockMinutes * 60_000f
+                LinearProgressIndicator(
+                    progress = { (remaining / total).coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp).height(3.dp),
+                    color = Color(0xFF86C7A3),
+                    trackColor = Color.White.copy(alpha = 0.18f),
+                    strokeCap = StrokeCap.Butt,
+                    gapSize = 0.dp,
+                    drawStopIndicator = {},
+                )
+                Text(
+                    if (Shield.IS_LITE) "Your apps are open until the timer runs out. Enjoy it — you studied for this."
+                    else "Reels and Shorts are open until the timer runs out. Enjoy it — you studied for this.",
+                    color = Color(0xFFD8EADF),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Spacer(Modifier.height(20.dp))
+                HeroButton("Lock again now", container = Color(0xFFF1F7F3), content = Color(0xFF1B3D2C)) { Prefs.lockNow() }
+            }
+
+            else -> GradientCard(SolidColor(inverseBg), Modifier.fillMaxWidth()) {
+                val focus = Prefs.isFocusTime(settings)
+                Eyebrow(
+                    if (focus) (if (Shield.IS_LITE) "SHIELD ON · APPS LOCKED" else "SHIELD ON · REELS PAUSED") else "OUTSIDE FOCUS HOURS",
+                    inverseFg.copy(alpha = 0.7f),
+                    dot = if (focus) Brand.Signal else inverseFg.copy(alpha = 0.4f),
+                )
+                Text(
+                    "Earn ${settings.unlockMinutes} minutes.",
+                    style = MaterialTheme.typography.displaySmall,
+                    color = inverseFg,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+                Text(
+                    "Snap a page of your notes and get three questions right. That's the whole deal.",
+                    color = inverseFg.copy(alpha = 0.72f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+                Spacer(Modifier.height(22.dp))
+                HeroButton(
+                    "Scan notes to unlock",
+                    container = MaterialTheme.colorScheme.primary,
+                    content = MaterialTheme.colorScheme.onPrimary,
+                    icon = Icons.Outlined.DocumentScanner,
+                    onClick = onScan,
+                )
             }
         }
 
         // ---------------------------------------------------- stats
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatTile(Icons.Rounded.Block, "$blockedToday", "Reels blocked today", Brand.Rose, Modifier.weight(1f))
-            StatTile(Icons.Rounded.AutoAwesome, "$points", "Study points", Brand.Amber, Modifier.weight(1f))
-            StatTile(Icons.Rounded.LocalFireDepartment, "$streak", "Day streak", Brand.Teal, Modifier.weight(1f))
+            StatTile(Icons.Outlined.Block, "$blockedToday", "Blocked today", Brand.Signal, Modifier.weight(1f))
+            StatTile(Icons.Outlined.AutoAwesome, "$points", "Points", Brand.Ochre, Modifier.weight(1f))
+            StatTile(Icons.Outlined.LocalFireDepartment, "$streak", "Day streak", Brand.Moss, Modifier.weight(1f))
         }
 
         AppCard(Modifier.fillMaxWidth(), padding = 10.dp) {
             ActionRow(
-                icon = Icons.Rounded.PlayCircle,
+                icon = Icons.Outlined.PlayCircle,
                 tint = Brand.Violet,
                 title = "Study Reels",
                 subtitle = if (reelCount == 0) "Scan notes to generate your first reels"
@@ -214,14 +228,14 @@ fun HomeScreen(
                 onClick = onReels,
             )
             ActionRow(
-                icon = Icons.Rounded.DocumentScanner,
+                icon = Icons.Outlined.DocumentScanner,
                 tint = Brand.Teal,
                 title = "Scan notes",
                 subtitle = "Handwritten pages or textbook — OCR runs on your phone",
                 onClick = onScan,
             )
             ActionRow(
-                icon = Icons.Rounded.QueryStats,
+                icon = Icons.Outlined.QueryStats,
                 tint = Brand.Amber,
                 title = "Your progress",
                 subtitle = "Quiz history, unlocks and focus stats",
@@ -234,7 +248,7 @@ fun HomeScreen(
         AppCard(Modifier.fillMaxWidth()) {
             if (!vm.usageAccess) {
                 ActionRow(
-                    icon = Icons.Rounded.Timer,
+                    icon = Icons.Outlined.Timer,
                     tint = Brand.Sky,
                     title = "Allow usage access",
                     subtitle = "See how long you spend on Instagram, YouTube and TikTok",
@@ -290,7 +304,7 @@ fun HomeScreen(
             AppCard(Modifier.fillMaxWidth(), padding = 10.dp) {
                 attempts.take(3).forEach { a ->
                     ActionRow(
-                        icon = if (a.passed) Icons.Rounded.LockOpen else Icons.Rounded.Lock,
+                        icon = if (a.passed) Icons.Outlined.LockOpen else Icons.Outlined.Lock,
                         tint = if (a.passed) Brand.Teal else Brand.Rose,
                         title = "${a.score}/${a.total} correct",
                         subtitle = relativeTime(a.createdAt) + if (a.usedAi) " · AI quiz" else " · Offline quiz",
@@ -315,18 +329,36 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HeroButton(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, onClick: () -> Unit) {
+private fun HeroButton(
+    text: String,
+    container: Color,
+    content: Color,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    onClick: () -> Unit,
+) {
     Button(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF1A0F4D)),
-        modifier = Modifier.height(48.dp),
+        shape = RoundedCornerShape(14.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = container, contentColor = content),
+        elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
+        modifier = Modifier.fillMaxWidth().height(52.dp),
     ) {
         if (icon != null) {
             Icon(icon, null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(10.dp))
         }
         Text(text, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Composable
+private fun Eyebrow(text: String, color: Color, dot: Color? = null) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (dot != null) {
+            Box(Modifier.size(7.dp).clip(CircleShape).background(dot))
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(text, style = MaterialTheme.typography.labelSmall, color = color)
     }
 }
 

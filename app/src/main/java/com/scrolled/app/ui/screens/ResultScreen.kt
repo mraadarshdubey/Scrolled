@@ -20,11 +20,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Cancel
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.DocumentScanner
-import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.outlined.Cancel
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.DocumentScanner
+import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -91,13 +91,13 @@ fun ResultScreen(
         }
 
         Text(
-            if (result.passed) "Unlocked for ${result.minutes} minutes" else "Almost there",
+            if (result.passed) "${result.minutes} minutes, earned." else "So close.",
             style = MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center,
         )
         Text(
             if (result.passed) "Reels and Shorts are open. +${10 + result.score * 2} study points added to your streak."
-            else "You need ${StudyViewModel.PASS_PERCENT}% to unlock. Check the answers below, then try a fresh quiz.",
+            else "It takes ${StudyViewModel.PASS_PERCENT}% to unlock. Look over the answers below — a fresh quiz is one tap away.",
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -106,14 +106,14 @@ fun ResultScreen(
         if (result.passed) {
             PrimaryButton("Done", onClick = onDone)
             OutlinedButton(onClick = onReels, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                Icon(Icons.Rounded.PlayCircle, null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Outlined.PlayCircle, null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text("Watch Study Reels from these notes")
             }
         } else {
-            PrimaryButton("Try a new quiz", icon = Icons.Rounded.Refresh, onClick = onRetry, loading = vm.busy)
+            PrimaryButton("Try a new quiz", icon = Icons.Outlined.Refresh, onClick = onRetry, loading = vm.busy)
             OutlinedButton(onClick = onNewNotes, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                Icon(Icons.Rounded.DocumentScanner, null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Outlined.DocumentScanner, null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text("Scan different notes")
             }
@@ -131,7 +131,7 @@ fun ResultScreen(
             AppCard(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.Top) {
                     Icon(
-                        if (correct) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
+                        if (correct) Icons.Outlined.CheckCircle else Icons.Outlined.Cancel,
                         null,
                         tint = if (correct) Brand.Teal else Brand.Rose,
                     )

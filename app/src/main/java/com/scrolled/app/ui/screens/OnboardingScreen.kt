@@ -26,13 +26,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Accessibility
-import androidx.compose.material.icons.rounded.CameraAlt
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.DocumentScanner
-import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.outlined.Accessibility
+import androidx.compose.material.icons.outlined.CameraAlt
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.DocumentScanner
+import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.scrolled.app.ui.components.ActionRow
@@ -66,20 +67,20 @@ private data class Slide(val icon: ImageVector, val brush: Brush, val title: Str
 
 private val slides = listOf(
     Slide(
-        Icons.Rounded.Shield, Brand.hero,
+        Icons.Outlined.Shield, Brand.hero,
         if (Shield.IS_LITE) "Block the scroll,\nwhen it matters" else "Block the scroll,\nkeep the chats",
         if (Shield.IS_LITE) "ScrollEd Lite locks Instagram, YouTube and TikTok during your focus hours — no Accessibility needed."
         else "ScrollEd pauses only Reels, Shorts and the TikTok feed. DMs, group chats and notifications keep working.",
     ),
     Slide(
-        Icons.Rounded.DocumentScanner, Brush.linearGradient(listOf(Brand.Teal, Brand.Sky)),
-        "Prove you studied",
-        "Snap your handwritten notes or a textbook page. ScrollEd reads them on-device and builds a 3-question quiz. Score 80% to unlock.",
+        Icons.Outlined.DocumentScanner, Brush.linearGradient(listOf(Brand.Teal, Brand.Sky)),
+        "Study first,\nscroll after",
+        "Photograph a page of your notes — handwritten is fine. ScrollEd reads it on your phone and asks you three questions about it. Get them right and your feed opens.",
     ),
     Slide(
-        Icons.Rounded.PlayCircle, Brush.linearGradient(listOf(Brand.Amber, Brand.Rose)),
-        "Swap the habit",
-        "When the urge hits, scroll Study Reels instead — bite-sized, voiced revision clips made from your own notes.",
+        Icons.Outlined.PlayCircle, Brush.linearGradient(listOf(Brand.Amber, Brand.Rose)),
+        "Same swipe,\nbetter feed",
+        "Still itching to swipe? Swipe Study Reels instead — short, spoken recaps of your own notes, in the same thumb-flick format.",
     ),
 )
 
@@ -98,7 +99,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "ScrollEd",
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleLarge.copy(fontFamily = com.scrolled.app.ui.theme.Fonts.Display),
                 modifier = Modifier.weight(1f).padding(start = 12.dp),
             )
             if (pager.currentPage < slides.size) {
@@ -145,31 +146,38 @@ fun OnboardingScreen(onFinish: () -> Unit) {
 
 @Composable
 private fun SlidePage(slide: Slide) {
+    val index = slides.indexOf(slide) + 1
     Column(
-        Modifier.fillMaxSize().padding(horizontal = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        Modifier.fillMaxSize().padding(horizontal = 28.dp),
         verticalArrangement = Arrangement.Center,
     ) {
+        Text(
+            "%02d".format(index),
+            style = MaterialTheme.typography.displayLarge.copy(fontSize = 88.sp, lineHeight = 88.sp),
+            color = MaterialTheme.colorScheme.primary,
+        )
         Box(
-            Modifier.size(180.dp).clip(CircleShape).background(slide.brush),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(
-                Modifier.size(120.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.16f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(slide.icon, null, tint = Color.White, modifier = Modifier.size(64.dp))
-            }
+            Modifier.padding(top = 8.dp, bottom = 28.dp).width(40.dp).height(2.dp)
+                .background(MaterialTheme.colorScheme.onBackground),
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(slide.icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(
+                listOf("THE IDEA", "THE DEAL", "THE SWAP")[index - 1],
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        Spacer(Modifier.height(40.dp))
-        Text(slide.title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(10.dp))
+        Text(slide.title, style = MaterialTheme.typography.displaySmall)
+        Spacer(Modifier.height(16.dp))
         Text(
             slide.body,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
         )
+        Spacer(Modifier.height(48.dp))
     }
 }
 
@@ -194,16 +202,16 @@ private fun SetupPage() {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Spacer(Modifier.height(8.dp))
-        Text("Set up your shield", style = MaterialTheme.typography.headlineMedium)
+        Text("Set up your shield.", style = MaterialTheme.typography.displaySmall)
         Text(
-            "Three quick permissions. You can change any of them later in Settings.",
+            "Three switches and you're done. Each one says exactly why it's needed, and you can change them later in Settings.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
         AppCard(Modifier.fillMaxWidth(), padding = 10.dp) {
             ActionRow(
-                icon = Icons.Rounded.Accessibility,
+                icon = Icons.Outlined.Accessibility,
                 tint = Brand.Violet,
                 title = Shield.SETUP_TITLE,
                 subtitle = Shield.SETUP_SUBTITLE,
@@ -211,7 +219,7 @@ private fun SetupPage() {
                 onClick = { Shield.openSetup(context) },
             )
             ActionRow(
-                icon = Icons.Rounded.Timer,
+                icon = Icons.Outlined.Timer,
                 tint = Brand.Sky,
                 title = "Usage access",
                 subtitle = if (Shield.IS_LITE) "Required in Lite. Tells ScrollEd which app is open." else "Optional. Shows today's time on short-video apps.",
@@ -219,7 +227,7 @@ private fun SetupPage() {
                 onClick = { Permissions.openUsageSettings(context) },
             )
             ActionRow(
-                icon = Icons.Rounded.CameraAlt,
+                icon = Icons.Outlined.CameraAlt,
                 tint = Brand.Teal,
                 title = "Camera",
                 subtitle = "Used to snap your notes. Photos stay on your phone.",
@@ -244,7 +252,7 @@ private fun SetupPage() {
 @Composable
 private fun StatusMark(ok: Boolean) {
     if (ok) {
-        Icon(Icons.Rounded.CheckCircle, contentDescription = "Granted", tint = Brand.Teal)
+        Icon(Icons.Outlined.CheckCircle, contentDescription = "Granted", tint = Brand.Teal)
     } else {
         Text("Allow", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
     }

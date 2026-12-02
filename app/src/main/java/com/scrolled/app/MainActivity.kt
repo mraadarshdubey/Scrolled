@@ -15,10 +15,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Insights
-import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -120,10 +120,10 @@ object Routes {
 private data class Tab(val route: String, val label: String, val icon: ImageVector)
 
 private val tabs = listOf(
-    Tab(Routes.HOME, "Home", Icons.Rounded.Home),
-    Tab(Routes.REELS, "Study Reels", Icons.Rounded.PlayCircle),
-    Tab(Routes.PROGRESS, "Progress", Icons.Rounded.Insights),
-    Tab(Routes.SETTINGS, "Settings", Icons.Rounded.Settings),
+    Tab(Routes.HOME, "Home", Icons.Outlined.Home),
+    Tab(Routes.REELS, "Study Reels", Icons.Outlined.PlayCircle),
+    Tab(Routes.PROGRESS, "Progress", Icons.Outlined.Insights),
+    Tab(Routes.SETTINGS, "Settings", Icons.Outlined.Settings),
 )
 
 private fun NavHostController.goTab(route: String) = navigate(route) {

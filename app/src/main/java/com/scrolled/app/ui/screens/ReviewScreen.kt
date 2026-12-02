@@ -17,10 +17,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AddAPhoto
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Quiz
+import androidx.compose.material.icons.outlined.AddAPhoto
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -88,13 +88,13 @@ fun ReviewScreen(
                 textStyle = MaterialTheme.typography.bodyMedium,
             )
             OutlinedButton(onClick = onAddPage, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                Icon(Icons.Rounded.AddAPhoto, null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Outlined.AddAPhoto, null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text("Scan another page")
             }
             if (!aiReady) {
                 Row(verticalAlignment = Alignment.Top) {
-                    Icon(Icons.Rounded.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Outlined.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
                         "Tip: add a Gemini or OpenAI key in Settings for smarter, concept-level questions and richer Study Reels.",
@@ -110,7 +110,7 @@ fun ReviewScreen(
         }
         PrimaryButton(
             text = if (vm.busy) "Building your quiz…" else "Generate my quiz",
-            icon = if (aiReady) Icons.Rounded.AutoAwesome else Icons.Rounded.Quiz,
+            icon = if (aiReady) Icons.Outlined.AutoAwesome else Icons.Outlined.Quiz,
             onClick = { vm.generateQuiz(onQuizReady) },
             loading = vm.busy,
             modifier = Modifier.navigationBarsPadding().padding(20.dp),
