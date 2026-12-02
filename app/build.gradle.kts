@@ -20,6 +20,14 @@ android {
     }
 
     signingConfigs {
+        // Shared CI key (standard Android debug credentials) so every build has the same signature
+        // and new versions install over old ones. Real release key comes from repo secrets if set.
+        create("ci") {
+            storeFile = file("ci-debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         create("release") {
             if (releaseKeystore != null) {
                 storeFile = file(releaseKeystore)
@@ -36,8 +44,11 @@ android {
             signingConfig = if (releaseKeystore != null) {
                 signingConfigs.getByName("release")
             } else {
-                signingConfigs.getByName("debug")
+                signingConfigs.getByName("ci")
             }
+        }
+        debug {
+            signingConfig = signingConfigs.getByName("ci")
         }
     }
 
