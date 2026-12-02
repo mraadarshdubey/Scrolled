@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ScrollEd</string>
+    <string name="accessibility_label">ScrollEd Reels Shield</string>
+    <string name="accessibility_description">ScrollEd uses the Accessibility Service only to detect when a short-video feed (Instagram Reels, YouTube Shorts, TikTok) is on screen, so it can pause that feed and offer a study break instead. It does not read your messages, passwords or typed text, and nothing from the screen is stored or sent anywhere.</string>
+</resources>
