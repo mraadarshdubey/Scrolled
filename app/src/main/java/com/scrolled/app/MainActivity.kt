@@ -1,10 +1,16 @@
 package com.scrolled.app
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import com.scrolled.app.shield.Shield
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.padding
@@ -51,6 +57,8 @@ import com.scrolled.app.ui.theme.ScrollEdTheme
 class MainActivity : ComponentActivity() {
 
     private val pendingRoute = mutableStateOf<String?>(null)
+    private val notificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { Shield.ensureRunning(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,11 +69,28 @@ class MainActivity : ComponentActivity() {
             ScrollEdTheme {
                 val settings by Prefs.settings.collectAsState()
                 if (!settings.onboardingDone) {
-                    OnboardingScreen(onFinish = { Prefs.update { it.copy(onboardingDone = true) } })
+                    OnboardingScreen(onFinish = {
+                        Prefs.update { it.copy(onboardingDone = true) }
+                        askNotificationsForLite()
+                        Shield.ensureRunning(this)
+                    })
                 } else {
                     AppShell(pendingRoute)
                 }
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Shield.ensureRunning(this)
+    }
+
+    /** Lite runs a foreground service; on Android 13+ its status notification needs permission. */
+    private fun askNotificationsForLite() {
+        if (!Shield.IS_LITE || Build.VERSION.SDK_INT < 33) return
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 

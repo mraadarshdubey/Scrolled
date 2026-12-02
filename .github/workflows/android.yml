@@ -53,15 +53,17 @@ jobs:
             echo "DO_RELEASE=false" >> "$GITHUB_ENV"
           fi
 
-      - name: Build release APK
+      - name: Build release APKs (Full + Lite)
         env:
           SCROLLED_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           SCROLLED_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           SCROLLED_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle assembleRelease --no-daemon --stacktrace
+        run: gradle assembleFullRelease assembleLiteRelease --no-daemon --stacktrace
 
-      - name: Rename APK
-        run: cp app/build/outputs/apk/release/app-release.apk "ScrollEd-${VERSION_NAME}.apk"
+      - name: Rename APKs
+        run: |
+          cp app/build/outputs/apk/lite/release/app-lite-release.apk "ScrollEd-Lite-${VERSION_NAME}.apk"
+          cp app/build/outputs/apk/full/release/app-full-release.apk "ScrollEd-Full-${VERSION_NAME}.apk"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -77,20 +79,4 @@ jobs:
           make_latest: true
           name: ScrollEd v${{ env.VERSION_NAME }}
           files: ScrollEd-*.apk
-          body: |
-            ## ScrollEd v${{ env.VERSION_NAME }} — Stops Doomscrolling
-
-            **Download `ScrollEd-${{ env.VERSION_NAME }}.apk` below and open it on your Android phone (Android 10+).**
-
-            ### What's inside
-            - Reels Shield: pauses only Instagram Reels, YouTube Shorts and the TikTok feed — DMs keep working
-            - Proof of study: snap your notes, on-device OCR (ML Kit), 3-question micro-quiz, 80% to unlock
-            - Offline quiz generator, or plug in a Gemini / OpenAI key for smarter questions
-            - Study Reels: an endless vertical feed of voiced revision reels made from your own notes
-            - Focus hours, unlock duration, streaks, study points and screen-time stats
-
-            ### First-time setup
-            1. Allow "Install unknown apps" for your browser/Files app when Android asks
-            2. Open ScrollEd → follow the setup screen
-            3. Settings → Accessibility → Installed apps → **ScrollEd Reels Shield** → On
-               (On Android 13+, if it's greyed out: App info → ⋮ → *Allow restricted settings*, then try again)
+          body_path: .github/release-notes.md

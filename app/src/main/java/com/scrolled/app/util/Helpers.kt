@@ -2,13 +2,11 @@ package com.scrolled.app.util
 
 import android.app.AppOpsManager
 import android.app.usage.UsageStatsManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Process
 import android.provider.Settings
-import com.scrolled.app.service.ScrollGuardService
 import java.security.MessageDigest
 import java.util.Calendar
 import java.util.TimeZone
@@ -31,15 +29,6 @@ object Targets {
 }
 
 object Permissions {
-    fun isAccessibilityEnabled(context: Context): Boolean {
-        val enabled = Settings.Secure.getString(
-            context.contentResolver,
-            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-        ) ?: return false
-        val me = ComponentName(context, ScrollGuardService::class.java)
-        return enabled.split(':').any { ComponentName.unflattenFromString(it) == me }
-    }
-
     fun hasUsageAccess(context: Context): Boolean {
         val ops = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
         val mode = ops.unsafeCheckOpNoThrow(
@@ -48,12 +37,6 @@ object Permissions {
             context.packageName,
         )
         return mode == AppOpsManager.MODE_ALLOWED
-    }
-
-    fun openAccessibilitySettings(context: Context) {
-        context.startActivity(
-            Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        )
     }
 
     fun openUsageSettings(context: Context) {

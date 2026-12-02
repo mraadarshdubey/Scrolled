@@ -8,6 +8,16 @@ own notes takes its place.
 
 **[Download the latest APK →](../../releases/latest)**
 
+### Two builds
+
+| Build | Shield | Installs from a browser |
+| --- | --- | --- |
+| **ScrollEd Lite** (`lite` flavor) | Locks whole short-video apps during focus hours using Usage access + a "Display over other apps" overlay from a foreground service | Yes, everywhere |
+| **ScrollEd Full** (`full` flavor) | Pauses only Reels / Shorts / the TikTok feed through an AccessibilityService | Blocked by Play Protect *enhanced fraud protection* in pilot regions such as India; install with ADB or via Google Play |
+
+Play Protect automatically blocks browser- or file-manager-sideloaded apps that declare an Accessibility
+service in those regions, which is why the Lite build exists. See the release notes for install options.
+
 ## Features
 
 | Area | What it does |
@@ -32,7 +42,9 @@ Minimum Android 10 (API 29), target API 35.
 ```
 app/src/main/java/com/scrolled/app/
 ├── MainActivity.kt          navigation shell + bottom bar
-├── service/ScrollGuardService.kt   Reels Shield (accessibility + overlay)
+├── service/ShieldOverlay.kt   shared lock overlay + blocking rules
+(src/full)  ScrollGuardService.kt   Reels-only shield via Accessibility
+(src/lite)  LiteGuardService.kt     whole-app shield via UsageStats + overlay
 ├── ai/                      OCR, offline quiz generator, Gemini/OpenAI client
 ├── data/                    Room database, encrypted preferences
 ├── ui/screens/              Home, Scan, Review, Quiz, Result, Study Reels, Progress, Settings, Onboarding
@@ -44,7 +56,7 @@ app/src/main/java/com/scrolled/app/
 Open the folder in Android Studio (Ladybug or newer) and run, or:
 
 ```bash
-gradle assembleRelease   # Gradle 8.11+, JDK 17
+gradle assembleLiteRelease assembleFullRelease   # Gradle 8.11+, JDK 17
 ```
 
 Every push builds an APK in GitHub Actions. A commit to `main` whose message contains `[release]` (or a `v*` tag) publishes a release using the version in `VERSION`.

@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.scrolled.app.data.AppDatabase
+import com.scrolled.app.shield.Shield
 import com.scrolled.app.util.Permissions
 import com.scrolled.app.util.TimeUtil
 import com.scrolled.app.util.UsageHelper
@@ -33,7 +34,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         .map { TimeUtil.streak(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
-    var accessibilityOn by mutableStateOf(false)
+    var shieldOn by mutableStateOf(false)
         private set
     var usageAccess by mutableStateOf(false)
         private set
@@ -42,7 +43,8 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
 
     fun refresh() {
         val ctx = getApplication<Application>()
-        accessibilityOn = Permissions.isAccessibilityEnabled(ctx)
+        shieldOn = Shield.isReady(ctx)
+        if (shieldOn) Shield.ensureRunning(ctx)
         usageAccess = Permissions.hasUsageAccess(ctx)
         usage = if (usageAccess) UsageHelper.todayUsage(ctx) else emptyList()
     }

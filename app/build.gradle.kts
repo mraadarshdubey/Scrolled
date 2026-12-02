@@ -38,6 +38,19 @@ android {
         }
     }
 
+    flavorDimensions += "shield"
+    productFlavors {
+        create("full") {
+            dimension = "shield"
+            manifestPlaceholders["appLabel"] = "ScrollEd"
+        }
+        create("lite") {
+            dimension = "shield"
+            applicationIdSuffix = ".lite"
+            manifestPlaceholders["appLabel"] = "ScrollEd Lite"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false

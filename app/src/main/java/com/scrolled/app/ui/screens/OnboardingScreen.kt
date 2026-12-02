@@ -58,6 +58,7 @@ import com.scrolled.app.ui.components.ActionRow
 import com.scrolled.app.ui.components.AppCard
 import com.scrolled.app.ui.components.PrimaryButton
 import com.scrolled.app.ui.theme.Brand
+import com.scrolled.app.shield.Shield
 import com.scrolled.app.util.Permissions
 import kotlinx.coroutines.launch
 
@@ -66,8 +67,9 @@ private data class Slide(val icon: ImageVector, val brush: Brush, val title: Str
 private val slides = listOf(
     Slide(
         Icons.Rounded.Shield, Brand.hero,
-        "Block the scroll,\nkeep the chats",
-        "ScrollEd pauses only Reels, Shorts and the TikTok feed. DMs, group chats and notifications keep working.",
+        if (Shield.IS_LITE) "Block the scroll,\nwhen it matters" else "Block the scroll,\nkeep the chats",
+        if (Shield.IS_LITE) "ScrollEd Lite locks Instagram, YouTube and TikTok during your focus hours — no Accessibility needed."
+        else "ScrollEd pauses only Reels, Shorts and the TikTok feed. DMs, group chats and notifications keep working.",
     ),
     Slide(
         Icons.Rounded.DocumentScanner, Brush.linearGradient(listOf(Brand.Teal, Brand.Sky)),
@@ -174,7 +176,7 @@ private fun SlidePage(slide: Slide) {
 @Composable
 private fun SetupPage() {
     val context = LocalContext.current
-    var accessibility by remember { mutableStateOf(Permissions.isAccessibilityEnabled(context)) }
+    var accessibility by remember { mutableStateOf(Shield.isReady(context)) }
     var usage by remember { mutableStateOf(Permissions.hasUsageAccess(context)) }
     var camera by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
@@ -182,7 +184,7 @@ private fun SetupPage() {
     val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { camera = it }
 
     LifecycleResumeEffect(Unit) {
-        accessibility = Permissions.isAccessibilityEnabled(context)
+        accessibility = Shield.isReady(context)
         usage = Permissions.hasUsageAccess(context)
         onPauseOrDispose { }
     }
@@ -203,16 +205,16 @@ private fun SetupPage() {
             ActionRow(
                 icon = Icons.Rounded.Accessibility,
                 tint = Brand.Violet,
-                title = "Reels Shield (Accessibility)",
-                subtitle = "Required. Detects when a Reels/Shorts feed is on screen so only that part is paused.",
+                title = Shield.SETUP_TITLE,
+                subtitle = Shield.SETUP_SUBTITLE,
                 trailing = { StatusMark(accessibility) },
-                onClick = { Permissions.openAccessibilitySettings(context) },
+                onClick = { Shield.openSetup(context) },
             )
             ActionRow(
                 icon = Icons.Rounded.Timer,
                 tint = Brand.Sky,
                 title = "Usage access",
-                subtitle = "Optional. Shows today's time on short-video apps.",
+                subtitle = if (Shield.IS_LITE) "Required in Lite. Tells ScrollEd which app is open." else "Optional. Shows today's time on short-video apps.",
                 trailing = { StatusMark(usage) },
                 onClick = { Permissions.openUsageSettings(context) },
             )
@@ -227,13 +229,10 @@ private fun SetupPage() {
         }
 
         AppCard(Modifier.fillMaxWidth()) {
-            Text("How ScrollEd uses Accessibility", style = MaterialTheme.typography.titleSmall)
+            Text(if (Shield.IS_LITE) "How ScrollEd Lite works" else "How ScrollEd uses Accessibility", style = MaterialTheme.typography.titleSmall)
             Spacer(Modifier.height(6.dp))
             Text(
-                "The Reels Shield looks only at the layout IDs of Instagram, YouTube and TikTok screens to recognise " +
-                    "a short-video feed. It never reads messages, passwords or anything you type, stores nothing from " +
-                    "the screen, and sends nothing off your phone. In Accessibility settings, open " +
-                    "\"Installed apps\" → \"ScrollEd Reels Shield\" and switch it on.",
+                Shield.DISCLOSURE,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

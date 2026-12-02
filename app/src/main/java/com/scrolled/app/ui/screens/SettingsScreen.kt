@@ -60,6 +60,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.scrolled.app.BuildConfig
 import com.scrolled.app.data.AiProvider
 import com.scrolled.app.data.Prefs
+import com.scrolled.app.shield.Shield
 import com.scrolled.app.ui.components.ActionRow
 import com.scrolled.app.ui.components.AppCard
 import com.scrolled.app.ui.components.SectionHeader
@@ -75,7 +76,7 @@ fun SettingsScreen() {
     var usage by remember { mutableStateOf(false) }
     var camera by remember { mutableStateOf(false) }
     LifecycleResumeEffect(Unit) {
-        accessibility = Permissions.isAccessibilityEnabled(context)
+        accessibility = Shield.isReady(context)
         usage = Permissions.hasUsageAccess(context)
         camera = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
         onPauseOrDispose { }
@@ -90,10 +91,10 @@ fun SettingsScreen() {
         // ------------------------------------------------ protection
         SectionHeader("Protected feeds")
         AppCard(Modifier.fillMaxWidth(), padding = 10.dp) {
-            ToggleRow("Instagram Reels", "Reels tab and viewer · DMs stay open", s.blockInstagram) { v ->
+            ToggleRow("Instagram Reels", if (Shield.IS_LITE) "Whole app during focus time" else "Reels tab and viewer · DMs stay open", s.blockInstagram) { v ->
                 Prefs.update { it.copy(blockInstagram = v) }
             }
-            ToggleRow("YouTube Shorts", "Shorts player · normal videos stay open", s.blockYoutube) { v ->
+            ToggleRow("YouTube Shorts", if (Shield.IS_LITE) "Whole app during focus time" else "Shorts player · normal videos stay open", s.blockYoutube) { v ->
                 Prefs.update { it.copy(blockYoutube = v) }
             }
             ToggleRow("TikTok", "Whole For You feed", s.blockTiktok) { v ->
@@ -225,14 +226,14 @@ fun SettingsScreen() {
         SectionHeader("Permissions")
         AppCard(Modifier.fillMaxWidth(), padding = 10.dp) {
             ActionRow(
-                Icons.Rounded.Accessibility, Brand.Violet, "Reels Shield",
+                Icons.Rounded.Accessibility, Brand.Violet, Shield.SETUP_TITLE,
                 if (accessibility) "On" else "Off — tap to turn on",
                 trailing = { StatusIcon(accessibility) },
-                onClick = { Permissions.openAccessibilitySettings(context) },
+                onClick = { Shield.openSetup(context) },
             )
             ActionRow(
                 Icons.Rounded.Timer, Brand.Sky, "Usage access",
-                if (usage) "Allowed" else "Needed for screen-time stats",
+                if (usage) "Allowed" else if (Shield.IS_LITE) "Required for the Lite shield" else "Needed for screen-time stats",
                 trailing = { StatusIcon(usage) },
                 onClick = { Permissions.openUsageSettings(context) },
             )
@@ -249,7 +250,7 @@ fun SettingsScreen() {
                 Icon(Icons.Rounded.Smartphone, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text("ScrollEd ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleSmall)
+                    Text((if (Shield.IS_LITE) "ScrollEd Lite " else "ScrollEd ") + BuildConfig.VERSION_NAME, style = MaterialTheme.typography.titleSmall)
                     Text(
                         "Stops doomscrolling by turning it into study time.",
                         style = MaterialTheme.typography.bodySmall,

@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.scrolled.app.data.Prefs
+import com.scrolled.app.shield.Shield
 import com.scrolled.app.ui.HomeViewModel
 import com.scrolled.app.ui.components.ActionRow
 import com.scrolled.app.ui.components.AppCard
@@ -122,7 +123,7 @@ fun HomeScreen(
 
         // ---------------------------------------------------- hero status
         when {
-            !vm.accessibilityOn -> GradientCard(Brand.warning, Modifier.fillMaxWidth()) {
+            !vm.shieldOn -> GradientCard(Brand.warning, Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Warning, null, tint = Color.White)
                     Spacer(Modifier.width(10.dp))
@@ -130,12 +131,12 @@ fun HomeScreen(
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Turn on the ScrollEd Reels Shield in Accessibility settings so Reels and Shorts can be paused.",
+                    Shield.OFF_MESSAGE,
                     color = Color.White.copy(alpha = 0.9f),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Spacer(Modifier.height(16.dp))
-                HeroButton("Turn on shield") { Permissions.openAccessibilitySettings(context) }
+                HeroButton("Turn on shield") { Shield.openSetup(context) }
             }
 
             unlocked -> GradientCard(Brand.heroUnlocked, Modifier.fillMaxWidth()) {
@@ -161,7 +162,7 @@ fun HomeScreen(
                     drawStopIndicator = {},
                 )
                 Text(
-                    "Reels and Shorts are open until the timer ends. Enjoy — you earned it.",
+                    if (Shield.IS_LITE) "Short-video apps are open until the timer ends. Enjoy — you earned it." else "Reels and Shorts are open until the timer ends. Enjoy — you earned it.",
                     color = Color.White.copy(alpha = 0.9f),
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -174,7 +175,7 @@ fun HomeScreen(
                     Icon(Icons.Rounded.Shield, null, tint = Color.White)
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        if (Prefs.isFocusTime(settings)) "Reels shield is ON" else "Outside focus hours",
+                        if (Prefs.isFocusTime(settings)) (if (Shield.IS_LITE) "App shield is ON" else "Reels shield is ON") else "Outside focus hours",
                         style = MaterialTheme.typography.titleMedium,
                         color = Color.White,
                     )
@@ -186,7 +187,7 @@ fun HomeScreen(
                     modifier = Modifier.padding(top = 10.dp),
                 )
                 Text(
-                    "Snap a page of your notes, pass a 3-question quiz made from it, and Reels unlock.",
+                    if (Shield.IS_LITE) "Snap a page of your notes, pass a 3-question quiz made from it, and your apps unlock." else "Snap a page of your notes, pass a 3-question quiz made from it, and Reels unlock.",
                     color = Color.White.copy(alpha = 0.9f),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 4.dp),
