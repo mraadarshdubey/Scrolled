@@ -38,11 +38,19 @@ jobs:
           fi
 
       - name: Set version
+        env:
+          HEAD_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
+          BASE="$(cat VERSION | tr -d '[:space:]')"
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             echo "VERSION_NAME=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+            echo "DO_RELEASE=true" >> "$GITHUB_ENV"
+          elif [[ "$GITHUB_REF" == refs/heads/main && "$HEAD_MESSAGE" == *"[release]"* ]]; then
+            echo "VERSION_NAME=$BASE" >> "$GITHUB_ENV"
+            echo "DO_RELEASE=true" >> "$GITHUB_ENV"
           else
-            echo "VERSION_NAME=1.0.0-dev.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+            echo "VERSION_NAME=$BASE-dev.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+            echo "DO_RELEASE=false" >> "$GITHUB_ENV"
           fi
 
       - name: Build release APK
@@ -61,13 +69,16 @@ jobs:
           path: ScrollEd-*.apk
 
       - name: Publish GitHub release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: env.DO_RELEASE == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          name: ScrollEd ${{ github.ref_name }}
+          tag_name: v${{ env.VERSION_NAME }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          name: ScrollEd v${{ env.VERSION_NAME }}
           files: ScrollEd-*.apk
           body: |
-            ## ScrollEd ${{ github.ref_name }} — Stops Doomscrolling
+            ## ScrollEd v${{ env.VERSION_NAME }} — Stops Doomscrolling
 
             **Download `ScrollEd-${{ env.VERSION_NAME }}.apk` below and open it on your Android phone (Android 10+).**
 

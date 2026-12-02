@@ -47,7 +47,7 @@ Open the folder in Android Studio (Ladybug or newer) and run, or:
 gradle assembleRelease   # Gradle 8.11+, JDK 17
 ```
 
-Every push builds an APK in GitHub Actions; pushing a `v*` tag publishes a release with the APK.
+Every push builds an APK in GitHub Actions. A commit to `main` whose message contains `[release]` (or a `v*` tag) publishes a release using the version in `VERSION`.
 Signing uses the `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` repository secrets.
 
 ## Using AI quizzes (optional)
