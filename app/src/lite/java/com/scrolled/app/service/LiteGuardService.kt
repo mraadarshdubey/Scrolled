@@ -130,6 +130,10 @@ class LiteGuardService : Service() {
             overlay.hide()
             return
         }
+        // A quick-check pass only lives while the user stays in that app.
+        Prefs.activeQuickPassPackage()?.let { passPkg ->
+            if (pkg != passPkg && pkg != packageName && pkg != "android" && !pkg.startsWith("com.android.systemui")) Prefs.endQuickPass()
+        }
         when {
             pkg == packageName -> overlay.hide()
             !ShieldRules.isTarget(pkg) -> overlay.hide()

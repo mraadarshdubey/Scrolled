@@ -16,6 +16,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.content.res.ResourcesCompat
 import com.scrolled.app.MainActivity
 import com.scrolled.app.R
@@ -41,7 +42,7 @@ object ShieldRules {
             pkg in Targets.TIKTOK -> s.blockTiktok
             else -> false
         }
-        return appEnabled && !Prefs.isUnlocked() && Prefs.isFocusTime(s)
+        return appEnabled && !Prefs.isUnlocked() && !Prefs.isQuickPassActive(pkg) && Prefs.isFocusTime(s)
     }
 }
 
@@ -161,6 +162,29 @@ class ShieldOverlay(
         }
         column.addView(text(sub, 16f, Color.parseColor("#FFB9B2A5")).apply { setPadding(0, dp(12), 0, dp(32)) })
         column.addView(button("Scan notes · earn $minutes min", filled = true) { leave { openApp(MainActivity.ROUTE_SCAN) } })
+        if (wholeApp && Prefs.settings.value.quickPassEnabled) {
+            val left = Prefs.quickPassesLeftToday()
+            val mins = Prefs.settings.value.quickPassMinutes
+            if (left > 0) {
+                val what = if (pkg == Targets.INSTAGRAM) "Just checking DMs" else "Quick check"
+                column.addView(button("$what · $mins min  ($left left today)", filled = false) {
+                    val granted = Prefs.useQuickPass(pkg)
+                    if (granted > 0) {
+                        suppressUntil = System.currentTimeMillis() + 1500
+                        hide()
+                        Toast.makeText(
+                            context,
+                            "$label is open for $granted min. Closing it ends the pass.",
+                            Toast.LENGTH_LONG,
+                        ).show()
+                    }
+                })
+            } else {
+                column.addView(text("No quick checks left today — they reset at midnight.", 13f, Color.parseColor("#FF8A8377")).apply {
+                    setPadding(0, dp(12), 0, 0)
+                })
+            }
+        }
         if (Prefs.settings.value.studyReelsOnIntercept) {
             column.addView(button("Watch Study Reels instead", filled = false) { leave { openApp(MainActivity.ROUTE_REELS) } })
         }

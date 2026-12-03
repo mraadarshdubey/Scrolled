@@ -21,7 +21,7 @@ object Shield {
     const val DISCLOSURE =
         "ScrollEd Lite checks only which app is open (Usage access) and draws the lock card on top " +
             "(Display over other apps). It never sees what is on screen, reads no messages, and sends nothing " +
-            "off your phone. Lite locks the whole app during focus time; the full ScrollEd build can pause " +
+            "off your phone. Lite locks the whole app during focus time, with a short \"Just checking DMs\" pass when you need it. The full ScrollEd build can pause " +
             "only Reels/Shorts but needs Accessibility."
 
     fun isReady(context: Context): Boolean =

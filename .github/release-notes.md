@@ -4,7 +4,7 @@
 
 | APK | Installs from a browser? | What it blocks | Needs |
 | --- | --- | --- | --- |
-| **ScrollEd-Lite** ✅ recommended | Yes, on every phone | Whole Instagram / YouTube / TikTok during focus hours | Usage access + Display over other apps |
+| **ScrollEd-Lite** ✅ recommended | Yes, on every phone | Whole Instagram / YouTube / TikTok during focus hours, with a short "Just checking DMs" pass (2 min, 5× a day by default) | Usage access + Display over other apps |
 | **ScrollEd-Full** | Blocked by Play Protect in India and some other countries (see below) | Only Reels, Shorts and the TikTok feed — DMs keep working | Accessibility |
 
 Both need Android 10+ and include note scanning, AI micro-quizzes, Study Reels, streaks and stats.

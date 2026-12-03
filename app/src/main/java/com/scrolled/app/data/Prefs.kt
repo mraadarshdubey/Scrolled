@@ -22,6 +22,9 @@ data class AppSettings(
     val apiKey: String = "",
     val model: String = "",
     val onboardingDone: Boolean = false,
+    val quickPassEnabled: Boolean = true,
+    val quickPassMinutes: Int = 2,
+    val quickPassPerDay: Int = 5,
 )
 
 object AiProvider {
@@ -75,7 +78,12 @@ object Prefs {
             apiKey = sp.getString(K_KEY, "") ?: "",
             model = sp.getString(K_MODEL, "") ?: "",
             onboardingDone = sp.getBoolean(K_ONBOARD, false),
+            quickPassEnabled = sp.getBoolean(K_QP_ON, true),
+            quickPassMinutes = sp.getInt(K_QP_MIN, 2),
+            quickPassPerDay = sp.getInt(K_QP_DAY, 5),
         )
+        quickPassPkg = sp.getString(K_QP_PKG, null)
+        quickPassUntil = sp.getLong(K_QP_UNTIL, 0L)
         _unlockUntil.value = sp.getLong(K_UNLOCK, 0L)
         _points.value = sp.getInt(K_POINTS, 0)
     }
@@ -111,6 +119,9 @@ object Prefs {
             .putString(K_KEY, s.apiKey)
             .putString(K_MODEL, s.model)
             .putBoolean(K_ONBOARD, s.onboardingDone)
+            .putBoolean(K_QP_ON, s.quickPassEnabled)
+            .putInt(K_QP_MIN, s.quickPassMinutes)
+            .putInt(K_QP_DAY, s.quickPassPerDay)
             .apply()
     }
 
@@ -134,6 +145,50 @@ object Prefs {
         val p = _points.value + n
         _points.value = p
         sp.edit().putInt(K_POINTS, p).apply()
+    }
+
+    // ------------------------------------------------------------ quick check pass (Lite)
+
+    @Volatile private var quickPassPkg: String? = null
+    @Volatile private var quickPassUntil: Long = 0L
+
+    private fun today(): Long = (System.currentTimeMillis() + java.util.TimeZone.getDefault()
+        .getOffset(System.currentTimeMillis())) / 86_400_000L
+
+    fun quickPassesUsedToday(): Int =
+        if (sp.getLong(K_QP_USED_DAY, -1L) == today()) sp.getInt(K_QP_USED, 0) else 0
+
+    fun quickPassesLeftToday(s: AppSettings = _settings.value): Int =
+        (s.quickPassPerDay - quickPassesUsedToday()).coerceAtLeast(0)
+
+    fun isQuickPassActive(pkg: String, now: Long = System.currentTimeMillis()): Boolean =
+        quickPassPkg == pkg && now < quickPassUntil
+
+    fun activeQuickPassPackage(now: Long = System.currentTimeMillis()): String? =
+        if (now < quickPassUntil) quickPassPkg else null
+
+    /** Grants a short pass for [pkg] if one is left today. Returns the minutes granted, or 0. */
+    fun useQuickPass(pkg: String): Int {
+        val s = _settings.value
+        if (!s.quickPassEnabled || quickPassesLeftToday(s) <= 0) return 0
+        val used = quickPassesUsedToday() + 1
+        quickPassPkg = pkg
+        quickPassUntil = System.currentTimeMillis() + s.quickPassMinutes * 60_000L
+        sp.edit()
+            .putLong(K_QP_USED_DAY, today())
+            .putInt(K_QP_USED, used)
+            .putString(K_QP_PKG, pkg)
+            .putLong(K_QP_UNTIL, quickPassUntil)
+            .apply()
+        return s.quickPassMinutes
+    }
+
+    /** Ends the pass early — called when the user leaves the app, so it can't be saved for later. */
+    fun endQuickPass() {
+        if (quickPassUntil == 0L) return
+        quickPassPkg = null
+        quickPassUntil = 0L
+        sp.edit().remove(K_QP_PKG).putLong(K_QP_UNTIL, 0L).apply()
     }
 
     /** True when the focus window is active (always, or inside the scheduled hours). */
@@ -163,4 +218,11 @@ object Prefs {
     private const val K_ONBOARD = "onboarding_done"
     private const val K_UNLOCK = "unlock_until"
     private const val K_POINTS = "study_points"
+    private const val K_QP_ON = "quick_pass_enabled"
+    private const val K_QP_MIN = "quick_pass_minutes"
+    private const val K_QP_DAY = "quick_pass_per_day"
+    private const val K_QP_USED = "quick_pass_used"
+    private const val K_QP_USED_DAY = "quick_pass_used_day"
+    private const val K_QP_PKG = "quick_pass_pkg"
+    private const val K_QP_UNTIL = "quick_pass_until"
 }

@@ -96,7 +96,7 @@ fun SettingsScreen() {
         // ------------------------------------------------ protection
         SectionHeader("Protected feeds")
         AppCard(Modifier.fillMaxWidth(), padding = 10.dp) {
-            ToggleRow("Instagram Reels", if (Shield.IS_LITE) "Whole app during focus time" else "Reels tab and viewer · DMs stay open", s.blockInstagram) { v ->
+            ToggleRow("Instagram Reels", if (Shield.IS_LITE) "Whole app · quick DM checks allowed" else "Reels tab and viewer · DMs stay open", s.blockInstagram) { v ->
                 Prefs.update { it.copy(blockInstagram = v) }
             }
             ToggleRow("YouTube Shorts", if (Shield.IS_LITE) "Whole app during focus time" else "Shorts player · normal videos stay open", s.blockYoutube) { v ->
@@ -167,6 +167,62 @@ fun SettingsScreen() {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+
+        // ------------------------------------------------ quick check (Lite only)
+        if (Shield.IS_LITE) {
+            SectionHeader("Quick check")
+            AppCard(Modifier.fillMaxWidth()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Allow quick checks", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            "A \"Just checking DMs\" button on the lock screen opens the app briefly. Leaving the app ends the pass.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Switch(
+                        checked = s.quickPassEnabled,
+                        onCheckedChange = { v -> Prefs.update { it.copy(quickPassEnabled = v) } },
+                    )
+                }
+                if (s.quickPassEnabled) {
+                    Spacer(Modifier.height(14.dp))
+                    Text("Length", style = MaterialTheme.typography.labelLarge)
+                    Spacer(Modifier.height(6.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(1, 2, 3, 5).forEach { m ->
+                            FilterChip(
+                                selected = s.quickPassMinutes == m,
+                                onClick = { Prefs.update { it.copy(quickPassMinutes = m) } },
+                                label = { Text("$m min") },
+                                shape = RoundedCornerShape(10.dp),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Text("Per day", style = MaterialTheme.typography.labelLarge)
+                    Spacer(Modifier.height(6.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(3, 5, 10).forEach { n ->
+                            FilterChip(
+                                selected = s.quickPassPerDay == n,
+                                onClick = { Prefs.update { it.copy(quickPassPerDay = n) } },
+                                label = { Text("$n times") },
+                                shape = RoundedCornerShape(10.dp),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "Used today: ${Prefs.quickPassesUsedToday()} of ${s.quickPassPerDay}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
 
         // ------------------------------------------------ AI
