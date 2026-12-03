@@ -71,6 +71,13 @@ fun ReviewScreen(
                 Spacer(Modifier.width(8.dp))
                 Pill("$chars characters", if (chars >= 80) Brand.Teal else Brand.Amber)
             }
+            vm.scanEngine?.let { engine ->
+                Text(
+                    "Read by $engine",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             OutlinedTextField(
                 value = vm.notesText,
                 onValueChange = {
@@ -97,7 +104,7 @@ fun ReviewScreen(
                     Icon(Icons.Outlined.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        "Tip: add a Gemini or OpenAI key in Settings for smarter, concept-level questions and richer Study Reels.",
+                        "Handwritten notes coming out garbled? Add a free Gemini key in Settings → Quiz engine. It reads handwriting far better than on-device OCR, and writes smarter questions too.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Accessibility
+import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DocumentScanner
@@ -186,6 +187,7 @@ private fun SetupPage() {
     val context = LocalContext.current
     var accessibility by remember { mutableStateOf(Shield.isReady(context)) }
     var usage by remember { mutableStateOf(Permissions.hasUsageAccess(context)) }
+    var battery by remember { mutableStateOf(Shield.isBatteryUnrestricted(context)) }
     var camera by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
     }
@@ -194,6 +196,7 @@ private fun SetupPage() {
     LifecycleResumeEffect(Unit) {
         accessibility = Shield.isReady(context)
         usage = Permissions.hasUsageAccess(context)
+        battery = Shield.isBatteryUnrestricted(context)
         onPauseOrDispose { }
     }
 
@@ -226,6 +229,16 @@ private fun SetupPage() {
                 trailing = { StatusMark(usage) },
                 onClick = { Permissions.openUsageSettings(context) },
             )
+            if (Shield.HAS_BATTERY_STEP) {
+                ActionRow(
+                    icon = Icons.Outlined.BatteryChargingFull,
+                    tint = Brand.Ochre,
+                    title = "Battery: unrestricted",
+                    subtitle = "Recommended. Stops your phone from switching the shield off in the background.",
+                    trailing = { StatusMark(battery) },
+                    onClick = { Shield.openBatterySettings(context) },
+                )
+            }
             ActionRow(
                 icon = Icons.Outlined.CameraAlt,
                 tint = Brand.Teal,

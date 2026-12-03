@@ -32,6 +32,14 @@ object Shield {
         context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
+    const val HAS_BATTERY_STEP = false
+
+    fun status(context: Context): String = if (isReady(context)) "Running" else "Off — tap to turn on"
+
+    fun isBatteryUnrestricted(context: Context): Boolean = true
+
+    fun openBatterySettings(context: Context) = Unit
+
     /** The accessibility service is started by the system; nothing to do. */
     fun ensureRunning(context: Context) = Unit
 }

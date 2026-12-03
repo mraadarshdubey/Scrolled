@@ -36,6 +36,9 @@ class StudyViewModel(app: Application) : AndroidViewModel(app) {
     var error by mutableStateOf<String?>(null)
     var notice by mutableStateOf<String?>(null)
         private set
+    /** Which engine read the last photo ("On-device OCR", "Google Gemini", ...). */
+    var scanEngine by mutableStateOf<String?>(null)
+        private set
 
     var pack by mutableStateOf<StudyPack?>(null)
         private set
@@ -50,6 +53,7 @@ class StudyViewModel(app: Application) : AndroidViewModel(app) {
 
     fun startFresh() {
         notesText = ""
+        scanEngine = null
         appendNextScan = false
         error = null
         notice = null
@@ -61,7 +65,9 @@ class StudyViewModel(app: Application) : AndroidViewModel(app) {
             busy = true
             error = null
             try {
-                val text = NoteScanner.recognize(getApplication(), uri)
+                val scan = NoteScanner.recognize(getApplication(), uri)
+                val text = scan.text
+                scanEngine = scan.engine
                 if (text.length < 10) {
                     error = "Couldn't read any text. Hold the page flat, fill the frame and try again in good light."
                 } else {

@@ -1,5 +1,7 @@
 package com.scrolled.app.ai
 
+import android.graphics.Bitmap
+import android.util.Base64
 import com.scrolled.app.data.AiProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -9,6 +11,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
@@ -31,6 +34,58 @@ object LlmClient {
                 else -> throw IOException("No AI provider selected")
             }
             parsePack(content)
+        }
+
+    /** Transcribes a photo of notes (handwriting included) with a vision-capable model. */
+    suspend fun transcribe(bitmap: Bitmap, provider: String, apiKey: String, model: String): String =
+        withContext(Dispatchers.IO) {
+            val scale = minOf(1f, 1600f / maxOf(bitmap.width, bitmap.height))
+            val small = if (scale < 1f) {
+                Bitmap.createScaledBitmap(bitmap, (bitmap.width * scale).toInt(), (bitmap.height * scale).toInt(), true)
+            } else bitmap
+            val bytes = ByteArrayOutputStream().use { out ->
+                small.compress(Bitmap.CompressFormat.JPEG, 85, out)
+                out.toByteArray()
+            }
+            val b64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
+            val prompt = "Transcribe all readable text in this photo of a student's study notes, including handwriting. " +
+                "Keep the original wording, headings and line breaks. Do not summarise, correct or add anything. " +
+                "Skip drawings and diagrams. Reply with the plain text only."
+            when (provider) {
+                AiProvider.GEMINI -> {
+                    val parts = JSONArray()
+                        .put(JSONObject().put("text", prompt))
+                        .put(JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", b64)))
+                    val body = JSONObject()
+                        .put("contents", JSONArray().put(JSONObject().put("parts", parts)))
+                        .put("generationConfig", JSONObject().put("temperature", 0))
+                    val req = Request.Builder()
+                        .url("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent")
+                        .header("x-goog-api-key", apiKey)
+                        .post(body.toString().toRequestBody(json))
+                        .build()
+                    val candidates = JSONObject(execute(req)).getJSONArray("candidates")
+                    val outParts = candidates.getJSONObject(0).getJSONObject("content").getJSONArray("parts")
+                    (0 until outParts.length()).joinToString("") { outParts.getJSONObject(it).optString("text") }.trim()
+                }
+                AiProvider.OPENAI -> {
+                    val content = JSONArray()
+                        .put(JSONObject().put("type", "text").put("text", prompt))
+                        .put(JSONObject().put("type", "image_url").put("image_url", JSONObject().put("url", "data:image/jpeg;base64,$b64")))
+                    val body = JSONObject()
+                        .put("model", model)
+                        .put("temperature", 0)
+                        .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", content)))
+                    val req = Request.Builder()
+                        .url("https://api.openai.com/v1/chat/completions")
+                        .header("Authorization", "Bearer $apiKey")
+                        .post(body.toString().toRequestBody(json))
+                        .build()
+                    JSONObject(execute(req)).getJSONArray("choices").getJSONObject(0)
+                        .getJSONObject("message").getString("content").trim()
+                }
+                else -> throw IOException("No AI provider selected")
+            }
         }
 
     private fun buildPrompt(notes: String): String = """

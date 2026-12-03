@@ -38,6 +38,37 @@ object Shield {
         }
     }
 
+    const val HAS_BATTERY_STEP = true
+
+    /** One-line live status for Settings, e.g. "Running · last app: Instagram". */
+    fun status(context: Context): String {
+        if (!isReady(context)) return "Waiting for permissions"
+        if (!LiteGuardService.running) return "Not running — tap to start"
+        val seen = LiteGuardService.lastSeen?.let { com.scrolled.app.util.Targets.labelOf(it) }
+        val fresh = System.currentTimeMillis() - LiteGuardService.lastTick < 15_000
+        return when {
+            !fresh -> "Paused by the system — check battery settings"
+            seen == null -> "Running · waiting for the first app switch"
+            else -> "Running · last app seen: $seen"
+        }
+    }
+
+    fun isBatteryUnrestricted(context: Context): Boolean {
+        val pm = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+        return pm.isIgnoringBatteryOptimizations(context.packageName)
+    }
+
+    @android.annotation.SuppressLint("BatteryLife")
+    fun openBatterySettings(context: Context) {
+        val direct = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${context.packageName}"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            context.startActivity(direct)
+        } catch (_: Exception) {
+            context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
+
     /** Starts the foreground shield service when its permissions are in place. */
     fun ensureRunning(context: Context) {
         if (!isReady(context) || !Prefs.settings.value.onboardingDone) return

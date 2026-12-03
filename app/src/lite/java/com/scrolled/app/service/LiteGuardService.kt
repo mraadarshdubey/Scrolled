@@ -34,7 +34,8 @@ class LiteGuardService : Service() {
     private lateinit var overlay: ShieldOverlay
     private lateinit var usm: UsageStatsManager
     private lateinit var power: PowerManager
-    private var lastQuery = 0L
+    /** Events older than this are ignored (set when the user leaves a guarded app via the overlay). */
+    private var ignoreBefore = 0L
     private var foreground: String? = null
 
     private val tick = object : Runnable {
@@ -57,12 +58,15 @@ class LiteGuardService : Service() {
             windowType = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             wholeApp = true,
             goBack = {
+                // We just sent the user away from the guarded app: forget it until a newer event arrives.
+                foreground = null
+                ignoreBefore = System.currentTimeMillis()
                 startActivity(
                     Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 )
             },
         )
-        lastQuery = System.currentTimeMillis() - 60_000
+        running = true
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -105,15 +109,27 @@ class LiteGuardService : Service() {
             return
         }
         val now = System.currentTimeMillis()
-        val events = usm.queryEvents(lastQuery, now)
+        lastTick = now
+        // Usage events are often written a second or two late, with their original timestamp.
+        // Re-reading a sliding window (instead of "since last tick") makes sure none are missed.
+        val events = usm.queryEvents(maxOf(now - WINDOW_MS, ignoreBefore), now + 1_000)
         val e = UsageEvents.Event()
+        var latestTime = -1L
+        var latestPkg: String? = null
         while (events.hasNextEvent()) {
             events.getNextEvent(e)
-            if (e.eventType == UsageEvents.Event.ACTIVITY_RESUMED) foreground = e.packageName
+            if (e.eventType == UsageEvents.Event.ACTIVITY_RESUMED && e.timeStamp >= latestTime) {
+                latestTime = e.timeStamp
+                latestPkg = e.packageName
+            }
         }
-        lastQuery = now
+        if (latestPkg != null) foreground = latestPkg
+        lastSeen = foreground
 
-        val pkg = foreground ?: return
+        val pkg = foreground ?: run {
+            overlay.hide()
+            return
+        }
         when {
             pkg == packageName -> overlay.hide()
             !ShieldRules.isTarget(pkg) -> overlay.hide()
@@ -124,6 +140,7 @@ class LiteGuardService : Service() {
     }
 
     override fun onDestroy() {
+        running = false
         handler.removeCallbacks(tick)
         overlay.hide()
         super.onDestroy()
@@ -134,6 +151,12 @@ class LiteGuardService : Service() {
     companion object {
         private const val CHANNEL = "shield"
         private const val NOTIFICATION_ID = 42
+        private const val WINDOW_MS = 10 * 60 * 1000L
+
+        /** Diagnostics shown in Settings. */
+        @Volatile var running = false
+        @Volatile var lastSeen: String? = null
+        @Volatile var lastTick = 0L
     }
 }
 

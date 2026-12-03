@@ -6,7 +6,10 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import android.view.MotionEvent
+import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.FocusMeteringAction
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
@@ -31,6 +34,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CameraAlt
+import androidx.compose.material.icons.outlined.FlashOff
+import androidx.compose.material.icons.outlined.FlashOn
 import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.CircularProgressIndicator
@@ -62,6 +67,7 @@ import com.scrolled.app.ui.components.ScreenTopBar
 import com.scrolled.app.ui.theme.Brand
 import com.scrolled.app.util.Permissions
 import java.io.File
+import java.util.concurrent.TimeUnit
 
 @Composable
 fun ScanScreen(
@@ -91,6 +97,8 @@ fun ScanScreen(
     val imageCapture = remember {
         ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY).build()
     }
+    var camera by remember { mutableStateOf<Camera?>(null) }
+    var torchOn by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
         onDispose {
@@ -108,13 +116,24 @@ fun ScanScreen(
                 factory = { ctx ->
                     PreviewView(ctx).apply {
                         scaleType = PreviewView.ScaleType.FILL_CENTER
+                        // Tap anywhere to focus on that part of the page.
+                        setOnTouchListener { v, event ->
+                            if (event.action == MotionEvent.ACTION_UP) {
+                                val point = meteringPointFactory.createPoint(event.x, event.y)
+                                camera?.cameraControl?.startFocusAndMetering(
+                                    FocusMeteringAction.Builder(point).setAutoCancelDuration(4, TimeUnit.SECONDS).build()
+                                )
+                                v.performClick()
+                            }
+                            true
+                        }
                         val future = ProcessCameraProvider.getInstance(ctx)
                         future.addListener({
                             try {
                                 val provider = future.get()
                                 val preview = Preview.Builder().build().also { it.setSurfaceProvider(surfaceProvider) }
                                 provider.unbindAll()
-                                provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, imageCapture)
+                                camera = provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, imageCapture)
                             } catch (e: Exception) {
                                 vm.error = "Camera unavailable: ${e.message}"
                             }
@@ -142,7 +161,26 @@ fun ScanScreen(
             }
         }
 
-        ScreenTopBar("Scan your notes", onBack = onBack, tint = Color.White, modifier = Modifier.padding(top = 4.dp))
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            ScreenTopBar("Scan your notes", onBack = onBack, tint = Color.White, modifier = Modifier.weight(1f))
+            if (hasCamera) {
+                Box(
+                    Modifier.size(44.dp).clip(CircleShape)
+                        .background(if (torchOn) Color.White else Color.White.copy(alpha = 0.18f))
+                        .clickable {
+                            torchOn = !torchOn
+                            camera?.cameraControl?.enableTorch(torchOn)
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        if (torchOn) Icons.Outlined.FlashOn else Icons.Outlined.FlashOff,
+                        contentDescription = "Flash",
+                        tint = if (torchOn) Color.Black else Color.White,
+                    )
+                }
+            }
+        }
 
         Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth()
@@ -153,7 +191,7 @@ fun ScanScreen(
         ) {
             val err = vm.error
             Text(
-                err ?: "Fit one page of handwritten notes or a textbook inside the frame",
+                err ?: "Fill the frame with one page, hold steady, tap to focus. Use the flash in dim light.",
                 color = if (err != null) Color(0xFFFFB4C0) else Color.White.copy(alpha = 0.9f),
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,

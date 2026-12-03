@@ -18,6 +18,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Accessibility
+import androidx.compose.material.icons.outlined.BatteryChargingFull
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -42,6 +45,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,6 +70,7 @@ import com.scrolled.app.ui.components.AppCard
 import com.scrolled.app.ui.components.SectionHeader
 import com.scrolled.app.ui.theme.Brand
 import com.scrolled.app.util.Permissions
+import kotlinx.coroutines.delay
 
 @Composable
 fun SettingsScreen() {
@@ -223,6 +228,49 @@ fun SettingsScreen() {
         }
 
         // ------------------------------------------------ permissions
+        SectionHeader("Shield status")
+        var status by remember { mutableStateOf(Shield.status(context)) }
+        var battery by remember { mutableStateOf(Shield.isBatteryUnrestricted(context)) }
+        LaunchedEffect(Unit) {
+            while (true) {
+                status = Shield.status(context)
+                battery = Shield.isBatteryUnrestricted(context)
+                delay(2000)
+            }
+        }
+        AppCard(Modifier.fillMaxWidth(), padding = 10.dp) {
+            val healthy = status.startsWith("Running")
+            ActionRow(
+                Icons.Outlined.Shield, if (healthy) Brand.Moss else Brand.Signal, "Shield",
+                status,
+                trailing = { StatusIcon(healthy) },
+                onClick = {
+                    if (Shield.isReady(context)) Shield.ensureRunning(context) else Shield.openSetup(context)
+                    status = Shield.status(context)
+                },
+            )
+            if (Shield.HAS_BATTERY_STEP) {
+                ActionRow(
+                    Icons.Outlined.BatteryChargingFull, Brand.Ochre, "Battery: unrestricted",
+                    if (battery) "Android won't stop the shield in the background" else "Needed so the phone doesn't stop the shield",
+                    trailing = { StatusIcon(battery) },
+                    onClick = { Shield.openBatterySettings(context) },
+                )
+                Text(
+                    "Xiaomi, Redmi, POCO, Realme, Oppo, Vivo: also open App info and turn on Autostart and " +
+                        "\"Display pop-up windows while running in background\". These phones block overlays otherwise.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
+                )
+                ActionRow(
+                    Icons.Outlined.Settings, Brand.Slate, "Open App info",
+                    "Autostart, pop-up windows and other phone-specific switches",
+                    onClick = { Permissions.openAppSettings(context) },
+                )
+            }
+        }
+
         SectionHeader("Permissions")
         AppCard(Modifier.fillMaxWidth(), padding = 10.dp) {
             ActionRow(
